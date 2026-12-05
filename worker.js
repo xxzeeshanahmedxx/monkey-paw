@@ -550,7 +550,8 @@ const HTML = `<!doctype html>
     var msgs = [{ role: 'system', content: judgeSys(state.hiddenCatch) }].concat(state.convo);
     chatJson(msgs, 0.35).then(function(o){
       state.rounds++;
-      var ok = !!(o && o.correct);
+      var c = o && o.correct;
+      var ok = c === true || c === 1 || (typeof c === 'string' && c.toLowerCase() === 'true');
       if (ok) { state.catches++; state.streak++; }
       else { state.streak = 0; }
       saveStats();
