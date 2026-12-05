@@ -120,7 +120,7 @@ const HTML = `<!doctype html>
   }
   .transcript::-webkit-scrollbar{width:6px}
   .transcript::-webkit-scrollbar-thumb{background:var(--line2); border-radius:99px}
-  .row{display:flex; flex-direction:column; gap:5px; animation:rise .22s ease both}
+  .row{display:flex; flex-direction:column; gap:5px; width:100%; animation:rise .22s ease both}
   @keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
   .row.you{align-items:flex-end}
   .who{font-size:.63rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); padding:0 4px}
@@ -129,6 +129,7 @@ const HTML = `<!doctype html>
     max-width:88%; padding:13px 15px; border-radius:14px; line-height:1.55; font-size:.95rem;
     white-space:pre-wrap; overflow-wrap:anywhere;
   }
+  .row.paw{align-items:flex-start}
   .row.paw .bubble{background:linear-gradient(180deg,#1e1a14,#191610); border:1px solid var(--line2); border-left:3px solid var(--amber); border-top-left-radius:4px}
   .row.you .bubble{background:#262117; border:1px solid #3b3324; border-top-right-radius:4px}
   .row.system{align-items:center; text-align:center}
@@ -150,7 +151,7 @@ const HTML = `<!doctype html>
   .reveal-label{font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); margin-bottom:6px}
   .reveal-text{color:var(--ink); line-height:1.6; font-size:.93rem; white-space:pre-wrap}
   .composer{display:flex; gap:9px; align-items:flex-end; margin-top:12px}
-  .composer textarea{resize:none; min-height:52px; max-height:150px; line-height:1.45; padding:14px 14px}
+  .composer textarea{flex:1 1 auto; width:auto; min-width:0; resize:none; min-height:52px; max-height:150px; line-height:1.45; padding:14px 14px}
   .composer .btn{height:52px; padding:0 20px; flex:0 0 auto}
   .subrow{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; min-height:30px}
   .hint{color:var(--faint); font-size:.74rem; letter-spacing:.03em}
