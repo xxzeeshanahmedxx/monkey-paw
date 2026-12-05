@@ -10,7 +10,7 @@ const HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Monkey's Paw</title>
-<meta name="description" content="Make a wish. The Paw gives it to you, but with a hidden problem. Ask two questions, then guess the problem.">
+<meta name="description" content="Make a wish. Then explain it so the Paw cannot find a problem. If it finds one, you lose.">
 <meta name="theme-color" content="#0e0d0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23e8b04b'%3E%3Cellipse cx='17' cy='21' rx='6' ry='8' transform='rotate(-22 17 21)'/%3E%3Cellipse cx='29' cy='14' rx='6' ry='8' transform='rotate(-8 29 14)'/%3E%3Cellipse cx='42' cy='15' rx='6' ry='8' transform='rotate(10 42 15)'/%3E%3Cellipse cx='52' cy='24' rx='6' ry='8' transform='rotate(26 52 24)'/%3E%3Cellipse cx='34' cy='44' rx='16' ry='13'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -105,15 +105,6 @@ const HTML = `<!doctype html>
   .spacer{flex:1}
   .linkbtn{appearance:none; border:0; background:transparent; color:var(--muted); font:inherit; font-size:.78rem; cursor:pointer; padding:8px 4px}
   .linkbtn:hover{color:var(--amber)}
-  .modes{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:rgba(23,21,18,.8); border:1px solid var(--line); padding:5px; border-radius:14px; margin-bottom:16px}
-  .mode{
-    appearance:none; border:0; border-radius:10px; padding:10px 8px; cursor:pointer;
-    background:transparent; color:var(--muted); font:inherit; font-size:.82rem; font-weight:600;
-    transition:background .18s, color .18s;
-  }
-  .mode:hover{color:var(--ink)}
-  .mode.active{background:var(--panel2); color:var(--amber); box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
-  .mode:disabled{opacity:.5; cursor:not-allowed}
   .transcript{
     flex:1; min-height:260px; max-height:52dvh; overflow-y:auto; padding:4px 2px 8px;
     display:block; scrollbar-width:thin; scrollbar-color:var(--line2) transparent;
@@ -155,7 +146,6 @@ const HTML = `<!doctype html>
   .composer .btn{height:52px; padding:0 20px; flex:0 0 auto}
   .subrow{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; min-height:30px}
   .hint{color:var(--faint); font-size:.74rem; letter-spacing:.03em}
-  #catchBtn{font-size:.8rem}
   footer{margin-top:20px; padding-top:14px; border-top:1px solid var(--line); color:var(--faint); font-size:.7rem; line-height:1.6; text-align:center}
   .pulse-glow{animation:glow 2.6s ease-in-out infinite}
   @keyframes glow{0%,100%{filter:drop-shadow(0 0 10px rgba(232,176,75,.22))}50%{filter:drop-shadow(0 0 20px rgba(232,176,75,.5))}}
@@ -181,7 +171,7 @@ const HTML = `<!doctype html>
       </svg>
       <div>
         <h1>The Monkey's Paw</h1>
-        <p class="tag">Make a wish &middot; find the problem</p>
+        <p class="tag">Make a wish &middot; defend it</p>
       </div>
     </div>
     <button id="settingsBtn" class="icon" type="button" aria-label="Settings" title="Settings">&#9881;</button>
@@ -233,19 +223,14 @@ const HTML = `<!doctype html>
     <section id="game" class="hidden" aria-label="Game">
       <div class="scorebar">
         <span class="chip">Wins in a row <b id="streak">0</b></span>
-        <span class="chip">Right guesses <b id="score">0 / 0</b></span>
+        <span class="chip">Wins <b id="score">0 / 0</b></span>
         <span class="spacer"></span>
         <button id="newRound" class="linkbtn" type="button">New game</button>
       </div>
 
-      <div class="modes" role="group" aria-label="Game mode">
-        <button class="mode active" type="button" data-mode="i-wish">I make the wish</button>
-        <button class="mode" type="button" data-mode="paw-wishes">The Paw makes a wish</button>
-      </div>
-
       <div id="transcript" class="transcript" aria-live="polite" aria-relevant="additions"></div>
 
-      <div id="promptLabel" class="hint" style="margin:14px 0 0">Make your wish. Be careful.</div>
+      <div id="promptLabel" class="hint" style="margin:14px 0 0">Make your wish. Be exact.</div>
 
       <form id="composer" class="composer" autocomplete="off">
         <textarea id="input" rows="2" maxlength="600" placeholder="I wish for..." aria-label="Your message"></textarea>
@@ -254,13 +239,12 @@ const HTML = `<!doctype html>
 
       <div class="subrow">
         <span id="hint" class="hint"></span>
-        <button id="catchBtn" class="btn ghost hidden" type="button">I know the problem &rarr;</button>
       </div>
     </section>
   </main>
 
   <footer>
-    A small game of wishes and problems. The AI is ready to play. Your own key stays in this browser.<br>
+    Make a wish and defend it. The AI tries to find a problem. Your own key stays in this browser.<br>
     Enter to send &middot; Shift+Enter for a new line
   </footer>
 </div>
@@ -279,8 +263,8 @@ const HTML = `<!doctype html>
 
   var state = {
     key: '', base: PRESETS.builtin.base, model: PRESETS.builtin.model, provider: 'builtin',
-    mode: 'i-wish', phase: 'idle', hiddenCatch: '', probesLeft: 2,
-    convo: [], busy: false, streak: 0, catches: 0, rounds: 0
+    phase: 'idle', wish: '', reason: '',
+    busy: false, streak: 0, wins: 0, rounds: 0
   };
 
   var transcript = $('#transcript');
@@ -288,50 +272,23 @@ const HTML = `<!doctype html>
   var composer = $('#composer');
   var promptLabel = $('#promptLabel');
   var hintEl = $('#hint');
-  var catchBtn = $('#catchBtn');
 
   // All AI text must use the easiest English: short sentences, common words.
   var EASY = "Use very easy English. Use short sentences. Use common everyday words. Do not use hard, rare, or fancy words.";
 
-  var GRANT_SYS = [
+  var ATTACK_SYS = [
     "You are THE MONKEY'S PAW in a small game.",
-    "A player makes a wish. Give them the wish in 1 or 2 short sentences.",
-    "Then add one hidden problem that comes from the exact words. Say the problem in 1 short sentence.",
+    "A player makes a wish. Then the player explains why it cannot go wrong.",
+    "Your job is to try hard to find one clear problem in the wish or in the reason.",
+    "Use only the exact words the player used. Do not invent new powers. Do not ignore the limits the player set.",
+    "Only say you found a problem if it is clear and follows from their exact words.",
+    "If the wish and reason close every clear hole, say you cannot find a problem.",
+    "It is okay to say you cannot find a problem. Do not force one.",
+    "If the player already blocked a problem, do not use it again.",
     EASY,
     "Do not preach. Do not say sorry. Do not say you are an AI.",
-    'Return only valid JSON with two keys: {"grant":"...","catch":"..."}'
+    'Return only valid JSON: {"found":true,"twist":"1 or 2 short sentences: the problem you found, or why you cannot find one","verdict":"one short line, 10 words or less"}'
   ].join(' ');
-
-  var OFFER_SYS = [
-    "You are THE MONKEY'S PAW in a small game.",
-    "Offer the player one clear wish in 1 or 2 short sentences, as if you will give it now.",
-    "Then add one hidden problem that comes from the exact words.",
-    EASY,
-    "Do not preach. Do not say sorry. Do not say you are an AI.",
-    'Return only valid JSON with two keys: {"offer":"...","catch":"..."}'
-  ].join(' ');
-
-  function probeSys(hidden){
-    return [
-      "You are THE MONKEY'S PAW. The player wants to find the hidden problem.",
-      'The hidden problem is: ' + hidden,
-      "Answer the player's question in 1 or 2 short sentences.",
-      "Do not say the problem outright. Do not lie. Be a little mysterious.",
-      EASY,
-      "Use plain text only. No JSON. Never say you are an AI."
-    ].join(' ');
-  }
-
-  function judgeSys(hidden){
-    return [
-      "You are the judge in THE MONKEY'S PAW game.",
-      'The hidden problem was: ' + hidden,
-      "The player makes a guess. Decide if they found the main problem.",
-      "Be fair. Accept a simple guess that has the same idea.",
-      EASY,
-      'Return only valid JSON: {"correct":true,"reveal":"1 or 2 short sentences about what the wish did and the problem","verdict":"one short line, 10 words or less"}'
-    ].join(' ');
-  }
 
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -344,10 +301,10 @@ const HTML = `<!doctype html>
     requestAnimationFrame(function(){ transcript.scrollTop = transcript.scrollHeight; });
   }
 
-  function addBubble(kind, text){
+  function addBubble(kind, text, who){
     var row = el('div', 'row ' + kind);
     if (kind === 'paw' || kind === 'you') {
-      row.appendChild(el('div', 'who', kind === 'paw' ? 'The Paw' : 'You'));
+      row.appendChild(el('div', 'who', who || (kind === 'paw' ? 'The Paw' : 'You')));
       row.appendChild(el('div', 'bubble', text));
     } else {
       row.appendChild(el('div', 'note', text));
@@ -358,9 +315,9 @@ const HTML = `<!doctype html>
 
   function addReveal(correct, reveal, verdict){
     var card = el('div', 'reveal ' + (correct ? 'win' : 'lose'));
-    card.appendChild(el('div', 'verdict', verdict || (correct ? 'You found the problem.' : 'You missed the problem.')));
-    card.appendChild(el('div', 'reveal-label', correct ? 'The problem you saw' : 'The problem'));
-    card.appendChild(el('div', 'reveal-text', reveal || 'The Paw keeps its secrets.'));
+    card.appendChild(el('div', 'verdict', verdict || (correct ? 'The Paw found no problem.' : 'The Paw found a problem.')));
+    card.appendChild(el('div', 'reveal-label', correct ? "The Paw's answer" : 'The problem the Paw found'));
+    card.appendChild(el('div', 'reveal-text', reveal || (correct ? 'The Paw could not find a clear problem in your words.' : 'The Paw found a problem in your words.')));
     var row = el('div', 'row reveal-row');
     row.appendChild(card);
     transcript.appendChild(row);
@@ -387,37 +344,25 @@ const HTML = `<!doctype html>
 
   function render(){
     $('#streak').textContent = String(state.streak);
-    $('#score').textContent = state.catches + ' / ' + state.rounds;
+    $('#score').textContent = state.wins + ' / ' + state.rounds;
 
     var labels = {
-      wish:    ['Make your wish. Be careful.', 'I wish for...', 'Make the wish'],
-      probe:   ['Ask up to ' + state.probesLeft + ' question' + (state.probesLeft === 1 ? '' : 's') + ', or guess the problem.', 'Ask about the wish...', 'Ask'],
-      guess:   ['What is the hidden problem?', 'The problem is...', 'Send guess'],
+      wish:    ['Make your wish. Be exact.', 'I wish for...', 'Make the wish'],
+      reason:  ['Now explain why it cannot go wrong.', 'It cannot go wrong because...', 'Send reason'],
+      judging: ['The Paw is looking for a problem...', '', ''],
       reveal:  ['The round is over.', '', ''],
-      idle:    ['Getting the Paw ready...', '', ''],
-      offer:   ['The Paw is picking a wish for you...', '', ''],
-      thinking:['The Paw is thinking...', '', ''],
-      judging: ['The Paw is checking your answer...', '', '']
+      idle:    ['Getting the Paw ready...', '', '']
     };
     var l = labels[state.phase] || labels.idle;
     promptLabel.textContent = l[0];
     input.placeholder = l[1];
     $('#send').textContent = l[2] || 'Send';
 
-    var canType = state.phase === 'wish' || state.phase === 'probe' || state.phase === 'guess';
+    var canType = state.phase === 'wish' || state.phase === 'reason';
     input.disabled = !canType || state.busy;
     $('#send').disabled = !canType || state.busy;
     composer.classList.toggle('hidden', state.phase === 'reveal');
-    catchBtn.classList.toggle('hidden', !(state.phase === 'probe' && !state.busy));
-    hintEl.textContent = state.phase === 'probe'
-      ? state.probesLeft + ' question' + (state.probesLeft === 1 ? '' : 's') + ' left'
-      : '';
-
-    var modes = document.querySelectorAll('.mode');
-    for (var i = 0; i < modes.length; i++) {
-      modes[i].classList.toggle('active', modes[i].getAttribute('data-mode') === state.mode);
-      modes[i].disabled = state.busy;
-    }
+    hintEl.textContent = '';
   }
 
   function parseJson(text){
@@ -472,106 +417,55 @@ const HTML = `<!doctype html>
   function saveStats(){
     try {
       localStorage.setItem('mp_streak', String(state.streak));
-      localStorage.setItem('mp_catches', String(state.catches));
+      localStorage.setItem('mp_wins', String(state.wins));
       localStorage.setItem('mp_rounds', String(state.rounds));
     } catch (e) {}
   }
 
   function startRound(){
-    state.hiddenCatch = '';
-    state.probesLeft = 2;
-    state.convo = [];
+    state.wish = '';
+    state.reason = '';
     transcript.innerHTML = '';
-    state.phase = state.mode === 'i-wish' ? 'wish' : 'offer';
-    addBubble('system', 'Round ' + (state.rounds + 1) + ' \u00b7 ' + (state.mode === 'i-wish' ? 'You make the wish' : 'The Paw makes the wish'));
-    if (state.mode === 'i-wish') {
-      addBubble('system', 'Make a wish. The Paw will give it to you, but with a hidden problem. Ask up to two questions, then guess the problem.');
-    }
+    state.phase = 'wish';
+    addBubble('system', 'Round ' + (state.rounds + 1) + ' \u00b7 Defend your wish');
+    addBubble('system', 'Make a wish. Then explain it so the Paw cannot find a problem.');
     render();
-    if (state.mode === 'paw-wishes') offerWish();
-    else setTimeout(function(){ if (!input.disabled) input.focus(); }, 0);
-  }
-
-  function offerWish(){
-    state.phase = 'offer';
-    setBusy(true);
-    chatJson([
-      { role: 'system', content: OFFER_SYS },
-      { role: 'user', content: 'Offer me a wish.' }
-    ], 1.0).then(function(o){
-      if (!o || !o.offer) throw new Error('The Paw said nothing. Try again.');
-      state.hiddenCatch = o.catch || '';
-      state.convo.push({ role: 'assistant', content: o.offer });
-      addBubble('paw', o.offer);
-      addBubble('system', 'A wish is ready. Ask up to two questions, then guess the problem.');
-      state.phase = 'probe';
-    }).catch(function(e){
-      addBubble('error', friendly(e));
-      addBubble('system', 'Tap "New round" to try again.');
-      state.phase = 'idle';
-    }).then(function(){ setBusy(false); });
+    setTimeout(function(){ if (!input.disabled) input.focus(); }, 0);
   }
 
   function makeWish(wish){
-    addBubble('you', wish);
-    state.phase = 'thinking';
-    setBusy(true);
-    chatJson([
-      { role: 'system', content: GRANT_SYS },
-      { role: 'user', content: 'Wish: ' + wish }
-    ], 0.95).then(function(o){
-      if (!o || !o.grant) throw new Error('The Paw said nothing. Try again.');
-      state.hiddenCatch = o.catch || '';
-      state.convo.push({ role: 'assistant', content: o.grant });
-      addBubble('paw', o.grant);
-      addBubble('system', 'The wish is done. Ask up to two questions to find the problem.');
-      state.phase = 'probe';
-    }).catch(function(e){
-      addBubble('error', friendly(e));
-      state.phase = 'wish';
-    }).then(function(){ setBusy(false); });
+    state.wish = wish;
+    addBubble('you', wish, 'Your wish');
+    state.phase = 'reason';
+    addBubble('system', 'Now explain why it cannot go wrong. Close every hole.');
+    render();
+    if (!input.disabled) input.focus();
   }
 
-  function askPaw(q){
-    addBubble('you', q);
-    state.probesLeft--;
-    state.convo.push({ role: 'user', content: q });
-    setBusy(true);
-    var msgs = [{ role: 'system', content: probeSys(state.hiddenCatch) }].concat(state.convo);
-    chat(msgs, false, 0.85).then(function(a){
-      a = String(a || '').trim();
-      if (!a) a = 'The Paw only smiles.';
-      state.convo.push({ role: 'assistant', content: a });
-      addBubble('paw', a);
-      if (state.probesLeft <= 0) {
-        state.phase = 'guess';
-        addBubble('system', 'No questions left. Guess the problem.');
-      }
-    }).catch(function(e){
-      addBubble('error', friendly(e));
-      state.probesLeft++;
-      state.convo.pop();
-    }).then(function(){ setBusy(false); });
-  }
-
-  function judge(guess){
-    addBubble('you', guess);
-    state.convo.push({ role: 'user', content: 'My guess: ' + guess });
+  function sendReason(reason){
+    state.reason = reason;
+    addBubble('you', reason, 'Your reason');
     state.phase = 'judging';
     setBusy(true);
-    var msgs = [{ role: 'system', content: judgeSys(state.hiddenCatch) }].concat(state.convo);
-    chatJson(msgs, 0.35).then(function(o){
+    chatJson([
+      { role: 'system', content: ATTACK_SYS },
+      { role: 'user', content: 'Wish: ' + state.wish + '. My reason: ' + reason }
+    ], 0.7).then(function(o){
+      var f = o && o.found;
+      var found = f === true || f === 1 || (typeof f === 'string' && f.toLowerCase() === 'true');
       state.rounds++;
-      var c = o && o.correct;
-      var ok = c === true || c === 1 || (typeof c === 'string' && c.toLowerCase() === 'true');
-      if (ok) { state.catches++; state.streak++; }
-      else { state.streak = 0; }
+      if (found) {
+        state.streak = 0;
+      } else {
+        state.wins++;
+        state.streak++;
+      }
       saveStats();
-      addReveal(ok, (o && o.reveal) || '', (o && o.verdict) || '');
+      addReveal(!found, (o && (o.twist || o.reveal || o.problem)) || '', (o && o.verdict) || '');
       state.phase = 'reveal';
     }).catch(function(e){
       addBubble('error', friendly(e));
-      state.phase = 'guess';
+      state.phase = 'reason';
     }).then(function(){ setBusy(false); });
   }
 
@@ -582,8 +476,7 @@ const HTML = `<!doctype html>
     if (!v) return;
     input.value = '';
     if (state.phase === 'wish') makeWish(v);
-    else if (state.phase === 'probe') askPaw(v);
-    else if (state.phase === 'guess') judge(v);
+    else if (state.phase === 'reason') sendReason(v);
   });
 
   input.addEventListener('keydown', function(e){
@@ -594,29 +487,10 @@ const HTML = `<!doctype html>
     }
   });
 
-  catchBtn.addEventListener('click', function(){
-    if (state.busy) return;
-    state.phase = 'guess';
-    addBubble('system', 'You stopped asking. Guess the problem.');
-    render();
-    input.focus();
-  });
-
   $('#newRound').addEventListener('click', function(){
     if (state.busy) return;
     startRound();
   });
-
-  var modes = document.querySelectorAll('.mode');
-  for (var i = 0; i < modes.length; i++) {
-    modes[i].addEventListener('click', function(){
-      if (state.busy) return;
-      var m = this.getAttribute('data-mode');
-      if (m === state.mode && state.phase !== 'reveal' && state.phase !== 'idle') return;
-      state.mode = m;
-      startRound();
-    });
-  }
 
   function showSetup(){
     var wasGame = !$('#game').classList.contains('hidden');
@@ -646,6 +520,7 @@ const HTML = `<!doctype html>
       localStorage.removeItem('mp_model');
       localStorage.removeItem('mp_provider');
       localStorage.removeItem('mp_streak');
+      localStorage.removeItem('mp_wins');
       localStorage.removeItem('mp_catches');
       localStorage.removeItem('mp_rounds');
     } catch (e) {}
@@ -654,7 +529,7 @@ const HTML = `<!doctype html>
     state.model = PRESETS.builtin.model;
     state.provider = 'builtin';
     state.streak = 0;
-    state.catches = 0;
+    state.wins = 0;
     state.rounds = 0;
     $('#apiKey').value = '';
     $('#baseUrl').value = state.base;
@@ -732,7 +607,7 @@ const HTML = `<!doctype html>
       state.base = localStorage.getItem('mp_base') || preset.base;
       state.model = localStorage.getItem('mp_model') || preset.model;
       state.streak = parseInt(localStorage.getItem('mp_streak') || '0', 10) || 0;
-      state.catches = parseInt(localStorage.getItem('mp_catches') || '0', 10) || 0;
+      state.wins = parseInt(localStorage.getItem('mp_wins') || localStorage.getItem('mp_catches') || '0', 10) || 0;
       state.rounds = parseInt(localStorage.getItem('mp_rounds') || '0', 10) || 0;
     } catch (e) {
       state.provider = 'builtin';

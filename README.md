@@ -1,15 +1,15 @@
 # The Monkey's Paw
 
-A tiny wish-and-catch game for the browser. Make a wish (or let the Paw make one), ask up to two questions, then name the catch before the Paw reveals the price.
+A tiny browser game about wishing well. Make a wish, then explain why it cannot go wrong. The Paw tries to find a problem in your words. If it finds one, you lose. If it cannot, you win.
 
 **Live:** https://m.catdevelopers.com
 
 ## How to play
 
-1. Pick a mode: **I make the wish** or **The Paw wishes**.
-2. Type a wish, or receive one from the Paw.
-3. Ask up to **two questions** to probe for the catch.
-4. Name the catch. The Paw judges your answer and reveals the truth.
+1. Type a wish.
+2. Explain why the wish cannot go wrong. Close every hole you can think of.
+3. The Paw tries to find a clear problem in the wish or your reason.
+4. If the Paw finds a problem, you lose the round. If it cannot find one, you win.
 5. Build a streak. Stats live in your browser only.
 
 ## AI provider
