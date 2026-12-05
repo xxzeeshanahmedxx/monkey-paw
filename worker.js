@@ -120,7 +120,7 @@ const HTML = `<!doctype html>
   }
   .transcript::-webkit-scrollbar{width:6px}
   .transcript::-webkit-scrollbar-thumb{background:var(--line2); border-radius:99px}
-  .row{display:flex; flex-direction:column; gap:5px; width:100%; animation:rise .22s ease both}
+  .row{display:flex; flex-direction:column; gap:5px; width:100%; flex:0 0 auto; animation:rise .22s ease both}
   @keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
   .row.you{align-items:flex-end}
   .who{font-size:.63rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); padding:0 4px}
