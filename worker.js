@@ -10,7 +10,7 @@ const HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Monkey's Paw</title>
-<meta name="description" content="Make a wish. The Paw grants it with a catch. Ask two questions, then name the catch.">
+<meta name="description" content="Make a wish. The Paw gives it to you, but with a hidden problem. Ask two questions, then guess the problem.">
 <meta name="theme-color" content="#0e0d0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23e8b04b'%3E%3Cellipse cx='17' cy='21' rx='6' ry='8' transform='rotate(-22 17 21)'/%3E%3Cellipse cx='29' cy='14' rx='6' ry='8' transform='rotate(-8 29 14)'/%3E%3Cellipse cx='42' cy='15' rx='6' ry='8' transform='rotate(10 42 15)'/%3E%3Cellipse cx='52' cy='24' rx='6' ry='8' transform='rotate(26 52 24)'/%3E%3Cellipse cx='34' cy='44' rx='16' ry='13'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -181,7 +181,7 @@ const HTML = `<!doctype html>
       </svg>
       <div>
         <h1>The Monkey's Paw</h1>
-        <p class="tag">Make a wish &middot; find the catch</p>
+        <p class="tag">Make a wish &middot; find the problem</p>
       </div>
     </div>
     <button id="settingsBtn" class="icon" type="button" aria-label="Settings" title="Settings">&#9881;</button>
@@ -189,22 +189,22 @@ const HTML = `<!doctype html>
 
   <main>
     <section id="setup" class="panel hidden" aria-labelledby="setupTitle">
-      <h2 id="setupTitle">Give the Paw a mind</h2>
-      <p class="lede">A built-in AI key is ready, so you can start right away. You can also switch to your own key below. Your own key stays in this browser and is sent only through this site's proxy to the provider you pick.</p>
+      <h2 id="setupTitle">Set up the game</h2>
+      <p class="lede">A free AI key is built in. You can start now. You can also use your own key. Your own key stays in this browser.</p>
 
       <div class="field">
-        <label for="provider">Provider</label>
+        <label for="provider">AI service</label>
         <select id="provider">
-          <option value="builtin" selected>Built-in (Groq) &mdash; no key needed</option>
+          <option value="builtin" selected>Built in (Groq) &mdash; no key needed</option>
           <option value="openai">OpenAI</option>
           <option value="openrouter">OpenRouter</option>
           <option value="groq">Groq (your own key)</option>
-          <option value="custom">Custom (OpenAI-compatible)</option>
+          <option value="custom">Other (OpenAI-compatible)</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="apiKey">API key <span style="text-transform:none; letter-spacing:0">(optional with built-in)</span></label>
+        <label for="apiKey">API key <span style="text-transform:none; letter-spacing:0">(not needed with the built-in key)</span></label>
         <div class="keywrap">
           <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Leave empty to use the built-in key">
           <button id="showKey" class="reveal-key" type="button">Show</button>
@@ -212,40 +212,40 @@ const HTML = `<!doctype html>
       </div>
 
       <details class="adv">
-        <summary>Advanced &mdash; endpoint &amp; model</summary>
+        <summary>More settings &mdash; server and model</summary>
         <div class="field">
-          <label for="baseUrl">Base URL</label>
+          <label for="baseUrl">Server address</label>
           <input id="baseUrl" type="url" spellcheck="false" placeholder="https://api.openai.com/v1">
         </div>
         <div class="field" style="margin-bottom:0">
-          <label for="model">Model</label>
+          <label for="model">Model name</label>
           <input id="model" type="text" spellcheck="false" placeholder="gpt-4o-mini">
         </div>
       </details>
 
-      <button id="saveBtn" class="btn wide" type="button">Begin</button>
+      <button id="saveBtn" class="btn wide" type="button">Start</button>
       <p id="setupErr" class="err" role="alert"></p>
       <button id="backBtn" class="linkbtn hidden" type="button" style="margin-top:6px">&larr; Back to the game</button>
       <button id="forgetBtn" class="linkbtn hidden" type="button" style="margin-left:8px">Forget saved key</button>
-      <p class="fineprint">The built-in key never reaches your browser. A personal key is stored only in this browser and is never written to the server. Use a personal key with a spending limit, and clear it when you are done on a shared computer.</p>
+      <p class="fineprint">The built-in key is hidden on the server. Your own key stays in this browser and is sent only to the AI service you pick. Use a key with a spending limit. On a shared computer, clear your key when you finish.</p>
     </section>
 
     <section id="game" class="hidden" aria-label="Game">
       <div class="scorebar">
-        <span class="chip">Streak <b id="streak">0</b></span>
-        <span class="chip">Catches <b id="score">0 / 0</b></span>
+        <span class="chip">Wins in a row <b id="streak">0</b></span>
+        <span class="chip">Right guesses <b id="score">0 / 0</b></span>
         <span class="spacer"></span>
-        <button id="newRound" class="linkbtn" type="button">New round</button>
+        <button id="newRound" class="linkbtn" type="button">New game</button>
       </div>
 
       <div class="modes" role="group" aria-label="Game mode">
         <button class="mode active" type="button" data-mode="i-wish">I make the wish</button>
-        <button class="mode" type="button" data-mode="paw-wishes">The Paw wishes</button>
+        <button class="mode" type="button" data-mode="paw-wishes">The Paw makes a wish</button>
       </div>
 
       <div id="transcript" class="transcript" aria-live="polite" aria-relevant="additions"></div>
 
-      <div id="promptLabel" class="hint" style="margin:14px 0 0">Make your wish.</div>
+      <div id="promptLabel" class="hint" style="margin:14px 0 0">Make your wish. Be careful.</div>
 
       <form id="composer" class="composer" autocomplete="off">
         <textarea id="input" rows="2" maxlength="600" placeholder="I wish for..." aria-label="Your message"></textarea>
@@ -254,13 +254,13 @@ const HTML = `<!doctype html>
 
       <div class="subrow">
         <span id="hint" class="hint"></span>
-        <button id="catchBtn" class="btn ghost hidden" type="button">I know the catch &rarr;</button>
+        <button id="catchBtn" class="btn ghost hidden" type="button">I know the problem &rarr;</button>
       </div>
     </section>
   </main>
 
   <footer>
-    A tiny game of wishes and prices. Built-in AI is ready to play; a personal key stays in this browser.<br>
+    A small game of wishes and problems. The AI is ready to play. Your own key stays in this browser.<br>
     Enter to send &middot; Shift+Enter for a new line
   </footer>
 </div>
@@ -290,39 +290,46 @@ const HTML = `<!doctype html>
   var hintEl = $('#hint');
   var catchBtn = $('#catchBtn');
 
+  // All AI text must use the easiest English: short sentences, common words.
+  var EASY = "Use very easy English. Use short sentences. Use common everyday words. Do not use hard, rare, or fancy words.";
+
   var GRANT_SYS = [
-    "You are THE MONKEY'S PAW: an ancient, eerie, darkly funny wish-granter in a tiny browser game.",
-    "The player makes a wish. Grant it completely and literally in 1-2 vivid sentences.",
-    "Attach exactly one ironic, unintended catch that follows logically from the exact wording.",
-    "Then state that catch plainly in one sentence. Do not moralize, do not apologize, do not mention AI.",
-    'Return ONLY valid JSON with exactly two keys: {"grant":"...","catch":"..."}'
+    "You are THE MONKEY'S PAW in a small game.",
+    "A player makes a wish. Give them the wish in 1 or 2 short sentences.",
+    "Then add one hidden problem that comes from the exact words. Say the problem in 1 short sentence.",
+    EASY,
+    "Do not preach. Do not say sorry. Do not say you are an AI.",
+    'Return only valid JSON with two keys: {"grant":"...","catch":"..."}'
   ].join(' ');
 
   var OFFER_SYS = [
-    "You are THE MONKEY'S PAW: an ancient, eerie, darkly funny wish-granter in a tiny browser game.",
-    "Offer the player one tempting, specific wish in 1-2 vivid sentences, as if granting it before they asked.",
-    "Invent exactly one ironic catch that follows logically from the wording of the offer.",
-    "Do not moralize, do not apologize, do not mention AI.",
-    'Return ONLY valid JSON with exactly two keys: {"offer":"...","catch":"..."}'
+    "You are THE MONKEY'S PAW in a small game.",
+    "Offer the player one clear wish in 1 or 2 short sentences, as if you will give it now.",
+    "Then add one hidden problem that comes from the exact words.",
+    EASY,
+    "Do not preach. Do not say sorry. Do not say you are an AI.",
+    'Return only valid JSON with two keys: {"offer":"...","catch":"..."}'
   ].join(' ');
 
   function probeSys(hidden){
     return [
-      "You are THE MONKEY'S PAW, speaking to a player who is trying to find the catch.",
-      'The hidden truth (the actual catch) is: ' + hidden,
-      "Answer the player's question truthfully but evasively in at most 2 short sentences.",
-      "Never state the catch outright. Never lie about the mechanism: use wordplay, omission and misdirection.",
-      "Stay in character as an ancient, amused paw. Plain text only. No JSON. Never mention being an AI."
+      "You are THE MONKEY'S PAW. The player wants to find the hidden problem.",
+      'The hidden problem is: ' + hidden,
+      "Answer the player's question in 1 or 2 short sentences.",
+      "Do not say the problem outright. Do not lie. Be a little mysterious.",
+      EASY,
+      "Use plain text only. No JSON. Never say you are an AI."
     ].join(' ');
   }
 
   function judgeSys(hidden){
     return [
       "You are the judge in THE MONKEY'S PAW game.",
-      'The hidden catch was: ' + hidden,
-      "The player gives their guess. Decide whether they identified the core downside in their own words.",
-      "Be fair: accept a paraphrase that captures the mechanism, reject vague or partial guesses.",
-      'Return ONLY valid JSON: {"correct":true,"reveal":"1-3 vivid sentences describing exactly what the wish actually did and the price paid","verdict":"one short line spoken to the player, max 12 words"}'
+      'The hidden problem was: ' + hidden,
+      "The player makes a guess. Decide if they found the main problem.",
+      "Be fair. Accept a simple guess that has the same idea.",
+      EASY,
+      'Return only valid JSON: {"correct":true,"reveal":"1 or 2 short sentences about what the wish did and the problem","verdict":"one short line, 10 words or less"}'
     ].join(' ');
   }
 
@@ -351,8 +358,8 @@ const HTML = `<!doctype html>
 
   function addReveal(correct, reveal, verdict){
     var card = el('div', 'reveal ' + (correct ? 'win' : 'lose'));
-    card.appendChild(el('div', 'verdict', verdict || (correct ? 'You found the catch.' : 'You missed the catch.')));
-    card.appendChild(el('div', 'reveal-label', correct ? 'The catch you saw' : 'The catch'));
+    card.appendChild(el('div', 'verdict', verdict || (correct ? 'You found the problem.' : 'You missed the problem.')));
+    card.appendChild(el('div', 'reveal-label', correct ? 'The problem you saw' : 'The problem'));
     card.appendChild(el('div', 'reveal-text', reveal || 'The Paw keeps its secrets.'));
     var row = el('div', 'row reveal-row');
     row.appendChild(card);
@@ -383,14 +390,14 @@ const HTML = `<!doctype html>
     $('#score').textContent = state.catches + ' / ' + state.rounds;
 
     var labels = {
-      wish:    ['Make your wish. Be careful what you ask for.', 'I wish for...', 'Make the wish'],
-      probe:   ['Ask the Paw up to ' + state.probesLeft + ' question' + (state.probesLeft === 1 ? '' : 's') + ', or name the catch.', 'Ask a question about the wish...', 'Ask'],
-      guess:   ['Name the catch. What is the price?', 'The catch is...', 'Name the catch'],
-      reveal:  ['Round over.', '', ''],
-      idle:    ['Preparing the Paw...', '', ''],
-      offer:   ['The Paw is choosing a wish for you...', '', ''],
+      wish:    ['Make your wish. Be careful.', 'I wish for...', 'Make the wish'],
+      probe:   ['Ask up to ' + state.probesLeft + ' question' + (state.probesLeft === 1 ? '' : 's') + ', or guess the problem.', 'Ask about the wish...', 'Ask'],
+      guess:   ['What is the hidden problem?', 'The problem is...', 'Send guess'],
+      reveal:  ['The round is over.', '', ''],
+      idle:    ['Getting the Paw ready...', '', ''],
+      offer:   ['The Paw is picking a wish for you...', '', ''],
       thinking:['The Paw is thinking...', '', ''],
-      judging: ['The Paw is weighing your answer...', '', '']
+      judging: ['The Paw is checking your answer...', '', '']
     };
     var l = labels[state.phase] || labels.idle;
     promptLabel.textContent = l[0];
@@ -427,11 +434,11 @@ const HTML = `<!doctype html>
 
   function friendly(err){
     var msg = String(err && err.message ? err.message : err);
-    if (/HTTP 401|HTTP 403|invalid.*key|unauthor/i.test(msg)) return 'The AI provider rejected the key. Open settings and check it.';
-    if (/HTTP 429|rate limit/i.test(msg)) return 'The provider is rate limiting. Wait a moment, then try again.';
-    if (/HTTP 404|model/i.test(msg)) return 'The provider could not find that model. Check the model name in settings.';
-    if (/HTTP 400/i.test(msg)) return 'The provider rejected the request. Check the endpoint and model in settings.';
-    if (/Failed to fetch|network|Could not reach/i.test(msg)) return 'Could not reach the AI provider. Check your connection and try again.';
+    if (/HTTP 401|HTTP 403|invalid.*key|unauthor/i.test(msg)) return 'The AI service did not accept the key. Open settings and check it.';
+    if (/HTTP 429|rate limit/i.test(msg)) return 'The AI service is busy. Wait a moment, then try again.';
+    if (/HTTP 404|model/i.test(msg)) return 'The AI service could not find that model. Check the model name in settings.';
+    if (/HTTP 400/i.test(msg)) return 'The AI service did not like the request. Check the server and model in settings.';
+    if (/Failed to fetch|network|Could not reach/i.test(msg)) return 'Could not reach the AI service. Check your connection and try again.';
     return msg;
   }
 
@@ -478,7 +485,7 @@ const HTML = `<!doctype html>
     state.phase = state.mode === 'i-wish' ? 'wish' : 'offer';
     addBubble('system', 'Round ' + (state.rounds + 1) + ' \u00b7 ' + (state.mode === 'i-wish' ? 'You make the wish' : 'The Paw makes the wish'));
     if (state.mode === 'i-wish') {
-      addBubble('system', 'Make a wish. The Paw grants it with a catch. Ask up to two questions, then name the catch.');
+      addBubble('system', 'Make a wish. The Paw will give it to you, but with a hidden problem. Ask up to two questions, then guess the problem.');
     }
     render();
     if (state.mode === 'paw-wishes') offerWish();
@@ -496,7 +503,7 @@ const HTML = `<!doctype html>
       state.hiddenCatch = o.catch || '';
       state.convo.push({ role: 'assistant', content: o.offer });
       addBubble('paw', o.offer);
-      addBubble('system', 'A wish has been offered. Ask up to two questions, then name the catch.');
+      addBubble('system', 'A wish is ready. Ask up to two questions, then guess the problem.');
       state.phase = 'probe';
     }).catch(function(e){
       addBubble('error', friendly(e));
@@ -517,7 +524,7 @@ const HTML = `<!doctype html>
       state.hiddenCatch = o.catch || '';
       state.convo.push({ role: 'assistant', content: o.grant });
       addBubble('paw', o.grant);
-      addBubble('system', 'The wish is granted. Ask up to two questions to find the catch.');
+      addBubble('system', 'The wish is done. Ask up to two questions to find the problem.');
       state.phase = 'probe';
     }).catch(function(e){
       addBubble('error', friendly(e));
@@ -538,7 +545,7 @@ const HTML = `<!doctype html>
       addBubble('paw', a);
       if (state.probesLeft <= 0) {
         state.phase = 'guess';
-        addBubble('system', 'No questions left. Name the catch.');
+        addBubble('system', 'No questions left. Guess the problem.');
       }
     }).catch(function(e){
       addBubble('error', friendly(e));
@@ -590,7 +597,7 @@ const HTML = `<!doctype html>
   catchBtn.addEventListener('click', function(){
     if (state.busy) return;
     state.phase = 'guess';
-    addBubble('system', 'You stop asking. Name the catch.');
+    addBubble('system', 'You stopped asking. Guess the problem.');
     render();
     input.focus();
   });
@@ -655,7 +662,7 @@ const HTML = `<!doctype html>
     $('#provider').value = 'builtin';
     applyProviderUI(false);
     $('#forgetBtn').classList.add('hidden');
-    setupError('Saved key and stats removed. Built-in AI is ready.');
+    setupError('Saved key and stats removed. The built-in AI is ready.');
   });
 
   function applyProviderUI(resetFields){
@@ -692,9 +699,9 @@ const HTML = `<!doctype html>
     var model = $('#model').value.trim();
 
     if (!builtin) {
-      if (!key) { setupError('Paste an API key, or switch to the built-in key.'); return; }
-      if (base.slice(0, 8) !== 'https://') { setupError('The endpoint must start with https://'); return; }
-      if (!model) { setupError('A model name is required.'); return; }
+      if (!key) { setupError('Add an API key, or use the built-in key.'); return; }
+      if (base.slice(0, 8) !== 'https://') { setupError('The server address must start with https://'); return; }
+      if (!model) { setupError('Add a model name.'); return; }
     }
 
     state.provider = provider;
@@ -838,7 +845,7 @@ export default {
       }
 
       const base = builtin ? 'https://api.groq.com/openai/v1' : cleanBase(body.baseUrl);
-      if (!base) return json({ error: 'Invalid endpoint. Use an https OpenAI-compatible base URL.' }, 400);
+      if (!base) return json({ error: 'Bad server address. Use an https address that works with OpenAI.' }, 400);
 
       const model = builtin
         ? 'openai/gpt-oss-20b'
@@ -879,7 +886,7 @@ export default {
           signal: AbortSignal.timeout(60000),
         });
       } catch (err) {
-        return json({ error: 'Could not reach the AI provider: ' + (err && err.message ? err.message : 'network error') }, 502);
+        return json({ error: 'Could not reach the AI service: ' + (err && err.message ? err.message : 'network error') }, 502);
       }
 
       const raw = await upstream.text();
@@ -892,7 +899,7 @@ export default {
         const msg =
           (data && data.error && (data.error.message || data.error)) ||
           raw.slice(0, 300) ||
-          'The AI provider returned an error.';
+          'The AI service sent an error.';
         return json({ error: String(msg) }, upstream.status);
       }
 
@@ -902,7 +909,7 @@ export default {
         data.choices[0] &&
         data.choices[0].message &&
         data.choices[0].message.content;
-      if (!text) return json({ error: 'The AI provider returned an empty response.' }, 502);
+      if (!text) return json({ error: 'The AI service sent an empty answer.' }, 502);
 
       return json({ text: String(text) });
     }
