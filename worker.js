@@ -641,10 +641,11 @@ const HTML = `<!doctype html>
   $('#saveBtn').addEventListener('click', function(){
     setupError('');
     var key = $('#apiKey').value.trim();
-    var base = $('#baseUrl').value.trim().replace(/\/+$/, '');
+    var base = $('#baseUrl').value.trim();
+    while (base.slice(-1) === '/') base = base.slice(0, -1);
     var model = $('#model').value.trim();
     if (!key) { setupError('Paste an API key first.'); return; }
-    if (!/^https:\/\//i.test(base)) { setupError('The endpoint must start with https://'); return; }
+    if (base.slice(0, 8) !== 'https://') { setupError('The endpoint must start with https://'); return; }
     if (!model) { setupError('A model name is required.'); return; }
 
     state.key = key;
@@ -706,7 +707,7 @@ const HTML_HEADERS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'content-security-policy':
-    "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self' https://static.cloudflareinsights.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
 function json(data, status = 200) {
