@@ -120,21 +120,20 @@ const HTML = `<!doctype html>
   }
   .transcript::-webkit-scrollbar{width:6px}
   .transcript::-webkit-scrollbar-thumb{background:var(--line2); border-radius:99px}
-  .row{display:flex; flex-direction:column; gap:5px; width:100%; flex:0 0 auto; animation:rise .22s ease both}
+  .row{width:100%; animation:rise .22s ease both}
   @keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
-  .row.you{align-items:flex-end}
-  .who{font-size:.63rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); padding:0 4px}
+  .row.you{text-align:right}
+  .who{display:block; font-size:.63rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); padding:0 4px; margin:0 0 5px}
   .row.paw .who{color:var(--amber)}
   .bubble{
-    max-width:88%; padding:13px 15px; border-radius:14px; line-height:1.55; font-size:.95rem;
-    white-space:pre-wrap; overflow-wrap:anywhere;
+    display:inline-block; max-width:88%; padding:13px 15px; border-radius:14px; line-height:1.55; font-size:.95rem;
+    white-space:pre-wrap; overflow-wrap:anywhere; text-align:left;
   }
-  .row.paw{align-items:flex-start}
   .row.paw .bubble{background:linear-gradient(180deg,#1e1a14,#191610); border:1px solid var(--line2); border-left:3px solid var(--amber); border-top-left-radius:4px}
   .row.you .bubble{background:#262117; border:1px solid #3b3324; border-top-right-radius:4px}
-  .row.system{align-items:center; text-align:center}
-  .note{font-size:.76rem; color:var(--faint); letter-spacing:.02em; line-height:1.5; max-width:92%}
-  .row.error{align-items:center; text-align:center}
+  .row.system{text-align:center}
+  .note{display:inline-block; font-size:.76rem; color:var(--faint); letter-spacing:.02em; line-height:1.5; max-width:92%}
+  .row.error{text-align:center}
   .row.error .note{color:var(--bad)}
   .dots{display:inline-flex; gap:5px; align-items:center; padding:4px 2px}
   .dots span{width:6px; height:6px; border-radius:50%; background:var(--amber); opacity:.35; animation:pulse 1.1s infinite ease-in-out}
