@@ -41,7 +41,7 @@ const HTML = `<!doctype html>
   .wrap{position:relative; z-index:1; width:100%; max-width:760px; margin:0 auto; padding:22px 18px 34px; display:flex; flex-direction:column; min-height:100dvh}
   header{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:6px 2px 18px}
   .brand{display:flex; align-items:center; gap:13px; min-width:0}
-  .paw{width:44px; height:44px; flex:0 0 auto; color:var(--amber); filter:drop-shadow(0 0 14px rgba(232,176,75,.35))}
+  .brand .paw{width:44px; height:44px; flex:0 0 auto; color:var(--amber); filter:drop-shadow(0 0 14px rgba(232,176,75,.35))}
   h1{font-family:var(--serif); font-weight:400; font-size:clamp(1.35rem,5vw,1.7rem); line-height:1.05; margin:0; letter-spacing:.2px}
   .tag{color:var(--muted); font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; margin:5px 0 0}
   .icon{
@@ -116,21 +116,22 @@ const HTML = `<!doctype html>
   .mode:disabled{opacity:.5; cursor:not-allowed}
   .transcript{
     flex:1; min-height:260px; max-height:52dvh; overflow-y:auto; padding:4px 2px 8px;
-    display:flex; flex-direction:column; gap:14px; scrollbar-width:thin; scrollbar-color:var(--line2) transparent;
+    display:block; scrollbar-width:thin; scrollbar-color:var(--line2) transparent;
   }
   .transcript::-webkit-scrollbar{width:6px}
   .transcript::-webkit-scrollbar-thumb{background:var(--line2); border-radius:99px}
   .row{width:100%; animation:rise .22s ease both}
+  .row + .row{margin-top:14px}
   @keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
   .row.you{text-align:right}
   .who{display:block; font-size:.63rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); padding:0 4px; margin:0 0 5px}
   .row.paw .who{color:var(--amber)}
   .bubble{
-    display:inline-block; max-width:88%; padding:13px 15px; border-radius:14px; line-height:1.55; font-size:.95rem;
+    display:block; width:fit-content; max-width:88%; padding:13px 15px; border-radius:14px; line-height:1.55; font-size:.95rem;
     white-space:pre-wrap; overflow-wrap:anywhere; text-align:left;
   }
-  .row.paw .bubble{background:linear-gradient(180deg,#1e1a14,#191610); border:1px solid var(--line2); border-left:3px solid var(--amber); border-top-left-radius:4px}
-  .row.you .bubble{background:#262117; border:1px solid #3b3324; border-top-right-radius:4px}
+  .row.paw .bubble{background:linear-gradient(180deg,#1e1a14,#191610); border:1px solid var(--line2); border-left:3px solid var(--amber); border-top-left-radius:4px; margin-right:auto}
+  .row.you .bubble{background:#262117; border:1px solid #3b3324; border-top-right-radius:4px; margin-left:auto}
   .row.system{text-align:center}
   .note{display:inline-block; font-size:.76rem; color:var(--faint); letter-spacing:.02em; line-height:1.5; max-width:92%}
   .row.error{text-align:center}
@@ -189,22 +190,23 @@ const HTML = `<!doctype html>
   <main>
     <section id="setup" class="panel hidden" aria-labelledby="setupTitle">
       <h2 id="setupTitle">Give the Paw a mind</h2>
-      <p class="lede">This game runs on your own AI key. It is kept in this browser and sent only through this site's proxy to the provider you pick. Nothing is stored on the server.</p>
+      <p class="lede">A built-in AI key is ready, so you can start right away. You can also switch to your own key below. Your own key stays in this browser and is sent only through this site's proxy to the provider you pick.</p>
 
       <div class="field">
         <label for="provider">Provider</label>
         <select id="provider">
+          <option value="builtin" selected>Built-in (Groq) &mdash; no key needed</option>
           <option value="openai">OpenAI</option>
           <option value="openrouter">OpenRouter</option>
-          <option value="groq">Groq</option>
+          <option value="groq">Groq (your own key)</option>
           <option value="custom">Custom (OpenAI-compatible)</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="apiKey">API key</label>
+        <label for="apiKey">API key <span style="text-transform:none; letter-spacing:0">(optional with built-in)</span></label>
         <div class="keywrap">
-          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Leave empty to use the built-in key">
           <button id="showKey" class="reveal-key" type="button">Show</button>
         </div>
       </div>
@@ -225,7 +227,7 @@ const HTML = `<!doctype html>
       <p id="setupErr" class="err" role="alert"></p>
       <button id="backBtn" class="linkbtn hidden" type="button" style="margin-top:6px">&larr; Back to the game</button>
       <button id="forgetBtn" class="linkbtn hidden" type="button" style="margin-left:8px">Forget saved key</button>
-      <p class="fineprint">Keys are never written to logs or storage on the server. Use a key with a spending limit. If you use a shared computer, clear the key when you are done.</p>
+      <p class="fineprint">The built-in key never reaches your browser. A personal key is stored only in this browser and is never written to the server. Use a personal key with a spending limit, and clear it when you are done on a shared computer.</p>
     </section>
 
     <section id="game" class="hidden" aria-label="Game">
@@ -258,7 +260,7 @@ const HTML = `<!doctype html>
   </main>
 
   <footer>
-    A tiny game of wishes and prices. Your key stays in this browser and is used only to talk to your AI provider.<br>
+    A tiny game of wishes and prices. Built-in AI is ready to play; a personal key stays in this browser.<br>
     Enter to send &middot; Shift+Enter for a new line
   </footer>
 </div>
@@ -269,13 +271,14 @@ const HTML = `<!doctype html>
 
   var $ = function(sel){ return document.querySelector(sel); };
   var PRESETS = {
+    builtin:    { base: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b' },
     openai:     { base: 'https://api.openai.com/v1',      model: 'gpt-4o-mini' },
     openrouter: { base: 'https://openrouter.ai/api/v1',   model: 'openai/gpt-4o-mini' },
-    groq:       { base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' }
+    groq:       { base: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b' }
   };
 
   var state = {
-    key: '', base: '', model: '', provider: 'openai',
+    key: '', base: PRESETS.builtin.base, model: PRESETS.builtin.model, provider: 'builtin',
     mode: 'i-wish', phase: 'idle', hiddenCatch: '', probesLeft: 2,
     convo: [], busy: false, streak: 0, catches: 0, rounds: 0
   };
@@ -433,9 +436,11 @@ const HTML = `<!doctype html>
   }
 
   function chat(messages, jsonMode, temp){
+    var headers = { 'content-type': 'application/json' };
+    if (state.key) headers['x-ai-key'] = state.key;
     return fetch('/api/chat', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-ai-key': state.key },
+      headers: headers,
       body: JSON.stringify({
         baseUrl: state.base,
         model: state.model,
@@ -481,8 +486,8 @@ const HTML = `<!doctype html>
   }
 
   function offerWish(){
-    setBusy(true);
     state.phase = 'offer';
+    setBusy(true);
     chatJson([
       { role: 'system', content: OFFER_SYS },
       { role: 'user', content: 'Offer me a wish.' }
@@ -502,8 +507,8 @@ const HTML = `<!doctype html>
 
   function makeWish(wish){
     addBubble('you', wish);
-    setBusy(true);
     state.phase = 'thinking';
+    setBusy(true);
     chatJson([
       { role: 'system', content: GRANT_SYS },
       { role: 'user', content: 'Wish: ' + wish }
@@ -545,8 +550,8 @@ const HTML = `<!doctype html>
   function judge(guess){
     addBubble('you', guess);
     state.convo.push({ role: 'user', content: 'My guess: ' + guess });
-    setBusy(true);
     state.phase = 'judging';
+    setBusy(true);
     var msgs = [{ role: 'system', content: judgeSys(state.hiddenCatch) }].concat(state.convo);
     chatJson(msgs, 0.35).then(function(o){
       state.rounds++;
@@ -607,11 +612,13 @@ const HTML = `<!doctype html>
   }
 
   function showSetup(){
+    var wasGame = !$('#game').classList.contains('hidden');
     $('#setup').classList.remove('hidden');
     $('#game').classList.add('hidden');
-    $('#backBtn').classList.toggle('hidden', !state.key);
+    $('#backBtn').classList.toggle('hidden', !wasGame);
     $('#forgetBtn').classList.toggle('hidden', !state.key);
-    setTimeout(function(){ $('#apiKey').focus(); }, 0);
+    applyProviderUI(false);
+    setTimeout(function(){ if (!wasGame) $('#apiKey').focus(); }, 0);
   }
 
   function showGame(){
@@ -621,7 +628,8 @@ const HTML = `<!doctype html>
 
   $('#settingsBtn').addEventListener('click', showSetup);
   $('#backBtn').addEventListener('click', function(){
-    if (state.key) { showGame(); render(); }
+    showGame();
+    render();
   });
 
   $('#forgetBtn').addEventListener('click', function(){
@@ -635,27 +643,34 @@ const HTML = `<!doctype html>
       localStorage.removeItem('mp_rounds');
     } catch (e) {}
     state.key = '';
-    state.base = PRESETS.openai.base;
-    state.model = PRESETS.openai.model;
-    state.provider = 'openai';
+    state.base = PRESETS.builtin.base;
+    state.model = PRESETS.builtin.model;
+    state.provider = 'builtin';
     state.streak = 0;
     state.catches = 0;
     state.rounds = 0;
     $('#apiKey').value = '';
     $('#baseUrl').value = state.base;
     $('#model').value = state.model;
-    $('#provider').value = 'openai';
+    $('#provider').value = 'builtin';
+    applyProviderUI(false);
     $('#forgetBtn').classList.add('hidden');
-    $('#backBtn').classList.add('hidden');
-    setupError('Saved key and stats removed from this browser.');
+    setupError('Saved key and stats removed. Built-in AI is ready.');
   });
 
-  $('#provider').addEventListener('change', function(){
-    var p = PRESETS[this.value];
-    if (p) {
-      $('#baseUrl').value = p.base;
-      $('#model').value = p.model;
+  function applyProviderUI(resetFields){
+    var p = $('#provider').value;
+    var builtin = p === 'builtin';
+    $('#apiKey').disabled = builtin;
+    $('#apiKey').placeholder = builtin ? 'Built-in key is used automatically' : 'sk-...';
+    if (resetFields && PRESETS[p]) {
+      $('#baseUrl').value = PRESETS[p].base;
+      $('#model').value = PRESETS[p].model;
     }
+  }
+
+  $('#provider').addEventListener('change', function(){
+    applyProviderUI(true);
   });
 
   $('#showKey').addEventListener('click', function(){
@@ -669,23 +684,32 @@ const HTML = `<!doctype html>
 
   $('#saveBtn').addEventListener('click', function(){
     setupError('');
+    var provider = $('#provider').value;
+    var builtin = provider === 'builtin';
     var key = $('#apiKey').value.trim();
     var base = $('#baseUrl').value.trim();
     while (base.slice(-1) === '/') base = base.slice(0, -1);
     var model = $('#model').value.trim();
-    if (!key) { setupError('Paste an API key first.'); return; }
-    if (base.slice(0, 8) !== 'https://') { setupError('The endpoint must start with https://'); return; }
-    if (!model) { setupError('A model name is required.'); return; }
 
-    state.key = key;
-    state.base = base;
-    state.model = model;
-    state.provider = $('#provider').value;
+    if (!builtin) {
+      if (!key) { setupError('Paste an API key, or switch to the built-in key.'); return; }
+      if (base.slice(0, 8) !== 'https://') { setupError('The endpoint must start with https://'); return; }
+      if (!model) { setupError('A model name is required.'); return; }
+    }
+
+    state.provider = provider;
+    state.key = builtin ? '' : key;
+    state.base = builtin ? PRESETS.builtin.base : base;
+    state.model = builtin ? PRESETS.builtin.model : model;
 
     try {
-      localStorage.setItem('mp_key', key);
-      localStorage.setItem('mp_base', base);
-      localStorage.setItem('mp_model', model);
+      if (builtin) {
+        localStorage.removeItem('mp_key');
+      } else {
+        localStorage.setItem('mp_key', key);
+      }
+      localStorage.setItem('mp_base', state.base);
+      localStorage.setItem('mp_model', state.model);
       localStorage.setItem('mp_provider', state.provider);
     } catch (e) {}
 
@@ -696,30 +720,35 @@ const HTML = `<!doctype html>
   function load(){
     try {
       state.key = localStorage.getItem('mp_key') || '';
-      state.base = localStorage.getItem('mp_base') || PRESETS.openai.base;
-      state.model = localStorage.getItem('mp_model') || PRESETS.openai.model;
-      state.provider = localStorage.getItem('mp_provider') || 'openai';
+      state.provider = localStorage.getItem('mp_provider') || 'builtin';
+      var preset = PRESETS[state.provider] || PRESETS.builtin;
+      state.base = localStorage.getItem('mp_base') || preset.base;
+      state.model = localStorage.getItem('mp_model') || preset.model;
       state.streak = parseInt(localStorage.getItem('mp_streak') || '0', 10) || 0;
       state.catches = parseInt(localStorage.getItem('mp_catches') || '0', 10) || 0;
       state.rounds = parseInt(localStorage.getItem('mp_rounds') || '0', 10) || 0;
-    } catch (e) {}
+    } catch (e) {
+      state.provider = 'builtin';
+      state.base = PRESETS.builtin.base;
+      state.model = PRESETS.builtin.model;
+    }
+
+    if (state.provider === 'builtin') {
+      state.base = PRESETS.builtin.base;
+      state.model = PRESETS.builtin.model;
+    }
 
     $('#apiKey').value = state.key;
     $('#baseUrl').value = state.base;
     $('#model').value = state.model;
     $('#provider').value = state.provider;
-    if (PRESETS[state.provider]) {
-      $('#baseUrl').value = state.base;
-      $('#model').value = state.model;
-    }
+    applyProviderUI(false);
 
-    if (state.key) {
+    if (state.key || state.provider === 'builtin') {
       showGame();
       startRound();
     } else {
       showSetup();
-      $('#baseUrl').value = PRESETS.openai.base;
-      $('#model').value = PRESETS.openai.model;
     }
     render();
   }
@@ -779,7 +808,7 @@ function cleanBase(raw) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/chat') {
@@ -792,13 +821,30 @@ export default {
         return json({ error: 'Invalid JSON body.' }, 400);
       }
 
-      const key = (request.headers.get('x-ai-key') || '').trim();
-      if (!key) return json({ error: 'Missing API key.' }, 401);
+      let key = (request.headers.get('x-ai-key') || '').trim();
+      const builtin = !key;
+      if (builtin) {
+        key = (env && env.GROQ_API_KEY) || '';
+        if (!key) return json({ error: 'Built-in AI is not configured.' }, 503);
+        const origin = request.headers.get('origin') || '';
+        const allowedOrigin =
+          origin === 'https://m.catdevelopers.com' ||
+          request.headers.get('sec-fetch-site') === 'same-origin' ||
+          origin.startsWith('http://localhost:') ||
+          origin.startsWith('http://127.0.0.1:');
+        if (!allowedOrigin) {
+          return json({ error: 'Built-in AI is only available on the game site.' }, 403);
+        }
+      }
 
-      const base = cleanBase(body.baseUrl);
+      const base = builtin ? 'https://api.groq.com/openai/v1' : cleanBase(body.baseUrl);
       if (!base) return json({ error: 'Invalid endpoint. Use an https OpenAI-compatible base URL.' }, 400);
 
-      const model = typeof body.model === 'string' ? body.model.trim() : '';
+      const model = builtin
+        ? 'openai/gpt-oss-20b'
+        : typeof body.model === 'string'
+          ? body.model.trim()
+          : '';
       if (!model) return json({ error: 'Missing model name.' }, 400);
 
       const messages = Array.isArray(body.messages) ? body.messages : null;
@@ -816,6 +862,10 @@ export default {
             : 0.8,
       };
       if (body.json) payload.response_format = { type: 'json_object' };
+      if (builtin) {
+        payload.max_tokens = 1200;
+        payload.reasoning_effort = 'low';
+      }
 
       let upstream;
       try {
