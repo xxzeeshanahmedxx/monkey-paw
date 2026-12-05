@@ -1,0 +1,13 @@
+{
+  "name": "monkey-paw",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tiny wish-and-catch game against an AI monkey's paw.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
