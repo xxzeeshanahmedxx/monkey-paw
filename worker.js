@@ -224,6 +224,7 @@ const HTML = `<!doctype html>
       <button id="saveBtn" class="btn wide" type="button">Begin</button>
       <p id="setupErr" class="err" role="alert"></p>
       <button id="backBtn" class="linkbtn hidden" type="button" style="margin-top:6px">&larr; Back to the game</button>
+      <button id="forgetBtn" class="linkbtn hidden" type="button" style="margin-left:8px">Forget saved key</button>
       <p class="fineprint">Keys are never written to logs or storage on the server. Use a key with a spending limit. If you use a shared computer, clear the key when you are done.</p>
     </section>
 
@@ -608,6 +609,7 @@ const HTML = `<!doctype html>
     $('#setup').classList.remove('hidden');
     $('#game').classList.add('hidden');
     $('#backBtn').classList.toggle('hidden', !state.key);
+    $('#forgetBtn').classList.toggle('hidden', !state.key);
     setTimeout(function(){ $('#apiKey').focus(); }, 0);
   }
 
@@ -619,6 +621,32 @@ const HTML = `<!doctype html>
   $('#settingsBtn').addEventListener('click', showSetup);
   $('#backBtn').addEventListener('click', function(){
     if (state.key) { showGame(); render(); }
+  });
+
+  $('#forgetBtn').addEventListener('click', function(){
+    try {
+      localStorage.removeItem('mp_key');
+      localStorage.removeItem('mp_base');
+      localStorage.removeItem('mp_model');
+      localStorage.removeItem('mp_provider');
+      localStorage.removeItem('mp_streak');
+      localStorage.removeItem('mp_catches');
+      localStorage.removeItem('mp_rounds');
+    } catch (e) {}
+    state.key = '';
+    state.base = PRESETS.openai.base;
+    state.model = PRESETS.openai.model;
+    state.provider = 'openai';
+    state.streak = 0;
+    state.catches = 0;
+    state.rounds = 0;
+    $('#apiKey').value = '';
+    $('#baseUrl').value = state.base;
+    $('#model').value = state.model;
+    $('#provider').value = 'openai';
+    $('#forgetBtn').classList.add('hidden');
+    $('#backBtn').classList.add('hidden');
+    setupError('Saved key and stats removed from this browser.');
   });
 
   $('#provider').addEventListener('change', function(){
